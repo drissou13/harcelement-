@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Cyberharcèlement - Interactif</title>
+<title>Quiz Cyberharcèlement - Chrono adaptatif</title>
 <style>
 body { font-family: Arial; background: linear-gradient(135deg,#667eea,#764ba2); display:flex; justify-content:center; align-items:flex-start; min-height:100vh; margin:0; padding:20px; }
 .quiz-container { background:white; padding:30px; border-radius:20px; width:480px; text-align:center; box-shadow:0 15px 35px rgba(0,0,0,0.3); }
@@ -18,7 +18,6 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
 .timer{margin-top:10px;font-weight:bold;font-size:16px;}
 .score{margin-top:15px;font-weight:bold;}
 .restart{margin-top:15px;background:#333;color:white;}
-.time-control{margin-bottom:15px;}
 #sanctions{margin-top:20px;}
 #sanctions table{width:100%; border-collapse: collapse; text-align:center;}
 #sanctions th, #sanctions td{padding:10px; border:1px solid #ddd;}
@@ -30,16 +29,8 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
 
 <div class="quiz-container">
     <h1>Vrai / Faux</h1>
-    
-    <!-- Paramétrage du temps -->
-    <div class="time-control">
-        <label for="timeInput">Temps par question (secondes) :</label>
-        <input type="number" id="timeInput" min="5" max="60" value="15" style="width:60px;">
-        <button onclick="startQuiz()">Commencer</button>
-    </div>
 
-    <!-- Contenu du quiz -->
-    <div id="quizContent" style="display:none;">
+    <div id="quizContent">
         <div class="question" id="question"></div>
         <button class="true" onclick="checkAnswer(true)">Vrai</button>
         <button class="false" onclick="checkAnswer(false)">Faux</button>
@@ -53,7 +44,7 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
         <button class="restart" onclick="restartQuiz()" style="display:none;">Recommencer</button>
     </div>
 
-    <!-- Tableau final des sanctions -->
+    <!-- Tableau final -->
     <div id="sanctions" style="display:none;">
         <h2>Sanctions encourues pour le cyberharcèlement</h2>
         <table>
@@ -91,18 +82,10 @@ const questions = [
     { text:"Le harcèlement peut être physique, verbal ou en ligne.", answer:true, explanation:"Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement."},
     { text:"Le harcèlement arrive seulement une fois.", answer:false, explanation:"Le harcèlement est une violence répétée. Un conflit isolé n'est pas du harcèlement."},
     { text:"On peut demander de l'aide à un adulte.", answer:true, explanation:"Parler à un adulte de confiance permet d'arrêter la situation et de protéger la victime."},
-    { text:"Le cyberharcèlement n'a pas de conséquences graves.", answer:false, explanation:"Le cyberharcèlement peut provoquer stress, isolement et dépression."}
+    { text:"Le cyberharcèlement n'a pas de conséquences graves.", answer:false, explanation:"Le cyberharcèlement est puni par la loi. Les menaces, insultes, intimidation ou diffusion de contenus privés peuvent entraîner jusqu’à 3 ans de prison et 45 000 € d’amende pour les adultes. Pour les mineurs, des sanctions éducatives ou pénales peuvent être appliquées. Les victimes peuvent porter plainte et demander la suppression des contenus en ligne. "}
 ];
 
-let currentQuestion=0, score=0, timerInterval, countdown, speech, timePerQuestion=15;
-
-// Démarrer le quiz
-function startQuiz(){
-    timePerQuestion = parseInt(document.getElementById("timeInput").value);
-    document.querySelector(".time-control").style.display="none";
-    document.getElementById("quizContent").style.display="block";
-    loadQuestion();
-}
+let currentQuestion=0, score=0, timerInterval, countdown, speech;
 
 // Charger question
 function loadQuestion(){
@@ -130,7 +113,7 @@ function speak(text){
     window.speechSynthesis.speak(speech);
 }
 
-// Vérifier réponse
+// Vérifier réponse et lancer chrono adaptatif
 function checkAnswer(userAnswer){
     enableButtons(false);
     const q = questions[currentQuestion];
@@ -143,6 +126,9 @@ function checkAnswer(userAnswer){
 
     explanation.textContent = explanationText;
     speak(explanationText);
+
+    // Temps estimé selon longueur du texte (~15 caractères/sec), minimum 5s
+    const timePerQuestion = Math.max(Math.ceil(explanationText.length / 15), 5);
 
     document.getElementById("progressBar").style.display="block";
     const progress = document.getElementById("progress");
@@ -180,11 +166,12 @@ function restartQuiz(){
     currentQuestion=0; score=0;
     document.querySelector(".restart").style.display="none";
     document.getElementById("score").textContent="";
-    document.querySelector(".time-control").style.display="block";
-    document.getElementById("quizContent").style.display="none";
     document.getElementById("sanctions").style.display="none";
+    loadQuestion();
 }
-</script>
 
+// Démarrage
+loadQuestion();
+</script>
 </body>
 </html>
