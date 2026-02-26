@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Cyberharcèlement - Chrono Paramétrable</title>
+<title>Quiz Cyberharcèlement - Interactif</title>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg,#667eea,#764ba2); display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+body { font-family: Arial; background: linear-gradient(135deg,#667eea,#764ba2); display:flex; justify-content:center; align-items:flex-start; min-height:100vh; margin:0; padding:20px; }
 .quiz-container { background:white; padding:30px; border-radius:20px; width:480px; text-align:center; box-shadow:0 15px 35px rgba(0,0,0,0.3); }
 .question { font-size:18px; margin-bottom:20px; min-height:50px; }
 button { padding:10px 20px; margin:8px; border:none; border-radius:8px; cursor:pointer; font-size:16px; }
@@ -19,6 +19,11 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
 .score{margin-top:15px;font-weight:bold;}
 .restart{margin-top:15px;background:#333;color:white;}
 .time-control{margin-bottom:15px;}
+#sanctions{margin-top:20px;}
+#sanctions table{width:100%; border-collapse: collapse; text-align:center;}
+#sanctions th, #sanctions td{padding:10px; border:1px solid #ddd;}
+#sanctions th{background-color:#764ba2; color:white;}
+#sanctions tr:nth-child(even){background-color:#f3f3f3;}
 </style>
 </head>
 <body>
@@ -26,26 +31,62 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
 <div class="quiz-container">
     <h1>Vrai / Faux</h1>
     
+    <!-- Paramétrage du temps -->
     <div class="time-control">
         <label for="timeInput">Temps par question (secondes) :</label>
         <input type="number" id="timeInput" min="5" max="60" value="15" style="width:60px;">
         <button onclick="startQuiz()">Commencer</button>
     </div>
 
+    <!-- Contenu du quiz -->
     <div id="quizContent" style="display:none;">
         <div class="question" id="question"></div>
         <button class="true" onclick="checkAnswer(true)">Vrai</button>
         <button class="false" onclick="checkAnswer(false)">Faux</button>
         <div class="result" id="result"></div>
         <div class="explanation" id="explanation"></div>
-        <div class="progress-bar" id="progressBar" style="display:none;"><div class="progress" id="progress"></div></div>
+        <div class="progress-bar" id="progressBar" style="display:none;">
+            <div class="progress" id="progress"></div>
+        </div>
         <div class="timer" id="timer"></div>
         <div class="score" id="score"></div>
         <button class="restart" onclick="restartQuiz()" style="display:none;">Recommencer</button>
     </div>
+
+    <!-- Tableau final des sanctions -->
+    <div id="sanctions" style="display:none;">
+        <h2>Sanctions encourues pour le cyberharcèlement</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Infraction</th>
+                    <th>Peine maximale</th>
+                    <th>Amende maximale</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Insultes ou menaces répétées en ligne</td>
+                    <td>3 ans de prison</td>
+                    <td>45 000 €</td>
+                </tr>
+                <tr>
+                    <td>Diffusion non consentie d’images ou vidéos privées</td>
+                    <td>3 ans de prison</td>
+                    <td>45 000 €</td>
+                </tr>
+                <tr>
+                    <td>Intimidation ou harcèlement répété via messages</td>
+                    <td>3 ans de prison</td>
+                    <td>45 000 €</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <script>
+// Questions du quiz
 const questions = [
     { text:"Le harcèlement peut être physique, verbal ou en ligne.", answer:true, explanation:"Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement."},
     { text:"Le harcèlement arrive seulement une fois.", answer:false, explanation:"Le harcèlement est une violence répétée. Un conflit isolé n'est pas du harcèlement."},
@@ -55,6 +96,7 @@ const questions = [
 
 let currentQuestion=0, score=0, timerInterval, countdown, speech, timePerQuestion=15;
 
+// Démarrer le quiz
 function startQuiz(){
     timePerQuestion = parseInt(document.getElementById("timeInput").value);
     document.querySelector(".time-control").style.display="none";
@@ -62,6 +104,7 @@ function startQuiz(){
     loadQuestion();
 }
 
+// Charger question
 function loadQuestion(){
     const q = questions[currentQuestion];
     document.getElementById("question").textContent = q.text;
@@ -73,11 +116,13 @@ function loadQuestion(){
     enableButtons(true);
 }
 
+// Activer/désactiver boutons
 function enableButtons(state){
     document.querySelector(".true").disabled = !state;
     document.querySelector(".false").disabled = !state;
 }
 
+// Voix TTS
 function speak(text){
     if(speech) window.speechSynthesis.cancel();
     speech = new SpeechSynthesisUtterance(text);
@@ -85,6 +130,7 @@ function speak(text){
     window.speechSynthesis.speak(speech);
 }
 
+// Vérifier réponse
 function checkAnswer(userAnswer){
     enableButtons(false);
     const q = questions[currentQuestion];
@@ -118,21 +164,25 @@ function checkAnswer(userAnswer){
     }, timePerQuestion*1000);
 }
 
+// Afficher score + tableau
 function showScore(){
     document.getElementById("question").textContent="Quiz terminé !";
     document.getElementById("score").textContent=`Score : ${score} / ${questions.length}`;
     document.getElementById("progressBar").style.display="none";
     document.getElementById("timer").textContent="";
     document.querySelector(".restart").style.display="inline-block";
+    document.getElementById("sanctions").style.display="block";
     if(speech) window.speechSynthesis.cancel();
 }
 
+// Recommencer quiz
 function restartQuiz(){
     currentQuestion=0; score=0;
     document.querySelector(".restart").style.display="none";
     document.getElementById("score").textContent="";
     document.querySelector(".time-control").style.display="block";
     document.getElementById("quizContent").style.display="none";
+    document.getElementById("sanctions").style.display="none";
 }
 </script>
 
