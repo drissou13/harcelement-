@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Cyberharcèlement avec chrono</title>
+<title>Quiz Cyberharcèlement - Chrono Paramétrable</title>
 <style>
 body { font-family: Arial; background: linear-gradient(135deg,#667eea,#764ba2); display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
-.quiz-container { background:white; padding:30px; border-radius:20px; width:450px; text-align:center; box-shadow:0 15px 35px rgba(0,0,0,0.3); }
+.quiz-container { background:white; padding:30px; border-radius:20px; width:480px; text-align:center; box-shadow:0 15px 35px rgba(0,0,0,0.3); }
 .question { font-size:18px; margin-bottom:20px; min-height:50px; }
 button { padding:10px 20px; margin:8px; border:none; border-radius:8px; cursor:pointer; font-size:16px; }
 .true{background:#4CAF50;color:white;} .false{background:#f44336;color:white;}
@@ -18,31 +18,49 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
 .timer{margin-top:10px;font-weight:bold;font-size:16px;}
 .score{margin-top:15px;font-weight:bold;}
 .restart{margin-top:15px;background:#333;color:white;}
+.time-control{margin-bottom:15px;}
 </style>
 </head>
 <body>
+
 <div class="quiz-container">
     <h1>Vrai / Faux</h1>
-    <div class="question" id="question"></div>
-    <button class="true" onclick="checkAnswer(true)">Vrai</button>
-    <button class="false" onclick="checkAnswer(false)">Faux</button>
-    <div class="result" id="result"></div>
-    <div class="explanation" id="explanation"></div>
-    <div class="progress-bar" id="progressBar" style="display:none;"><div class="progress" id="progress"></div></div>
-    <div class="timer" id="timer"></div>
-    <div class="score" id="score"></div>
-    <button class="restart" onclick="restartQuiz()" style="display:none;">Recommencer</button>
+    
+    <div class="time-control">
+        <label for="timeInput">Temps par question (secondes) :</label>
+        <input type="number" id="timeInput" min="5" max="60" value="15" style="width:60px;">
+        <button onclick="startQuiz()">Commencer</button>
+    </div>
+
+    <div id="quizContent" style="display:none;">
+        <div class="question" id="question"></div>
+        <button class="true" onclick="checkAnswer(true)">Vrai</button>
+        <button class="false" onclick="checkAnswer(false)">Faux</button>
+        <div class="result" id="result"></div>
+        <div class="explanation" id="explanation"></div>
+        <div class="progress-bar" id="progressBar" style="display:none;"><div class="progress" id="progress"></div></div>
+        <div class="timer" id="timer"></div>
+        <div class="score" id="score"></div>
+        <button class="restart" onclick="restartQuiz()" style="display:none;">Recommencer</button>
+    </div>
 </div>
 
 <script>
 const questions = [
-    { text:"Le harcèlement peut être physique, verbal ou en ligne.", answer:true, explanation:"Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement.", "time:15"},
-    { text:"Le harcèlement arrive seulement une fois.", answer:false, explanation:"Le harcèlement est une violence répétée. Un conflit isolé n'est pas du harcèlement.", "time:15" },
-    { text:"On peut demander de l'aide à un adulte.", answer:true, explanation:"Parler à un adulte de confiance permet d'arrêter la situation et de protéger la victime.", 'time:20' },
-    { text:"Le cyberharcèlement n'a pas de conséquences graves.", answer:false, explanation:"« Le cyberharcèlement est puni par la loi. Les menaces, insultes, intimidation ou diffusion de contenus privés peuvent entraîner jusqu’à 3 ans de prison et 45 000 € d’amende pour les adultes. Pour les mineurs, des sanctions éducatives ou pénales peuvent être appliquées.Les victimes peuvent porter plainte et demander la suppression des contenus en ligne.».", time:20 }
+    { text:"Le harcèlement peut être physique, verbal ou en ligne.", answer:true, explanation:"Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement."},
+    { text:"Le harcèlement arrive seulement une fois.", answer:false, explanation:"Le harcèlement est une violence répétée. Un conflit isolé n'est pas du harcèlement."},
+    { text:"On peut demander de l'aide à un adulte.", answer:true, explanation:"Parler à un adulte de confiance permet d'arrêter la situation et de protéger la victime."},
+    { text:"Le cyberharcèlement n'a pas de conséquences graves.", answer:false, explanation:"Le cyberharcèlement peut provoquer stress, isolement et dépression."}
 ];
 
-let currentQuestion=0, score=0, timerInterval, countdown, speech;
+let currentQuestion=0, score=0, timerInterval, countdown, speech, timePerQuestion=15;
+
+function startQuiz(){
+    timePerQuestion = parseInt(document.getElementById("timeInput").value);
+    document.querySelector(".time-control").style.display="none";
+    document.getElementById("quizContent").style.display="block";
+    loadQuestion();
+}
 
 function loadQuestion(){
     const q = questions[currentQuestion];
@@ -63,8 +81,7 @@ function enableButtons(state){
 function speak(text){
     if(speech) window.speechSynthesis.cancel();
     speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "fr-FR";
-    speech.rate = 1;
+    speech.lang="fr-FR"; speech.rate=1;
     window.speechSynthesis.speak(speech);
 }
 
@@ -83,14 +100,13 @@ function checkAnswer(userAnswer){
 
     document.getElementById("progressBar").style.display="block";
     const progress = document.getElementById("progress");
-    progress.style.transition = `width ${q.time}s linear`;
+    progress.style.transition = `width ${timePerQuestion}s linear`;
     progress.style.width="0%";
 
-    countdown = q.time;
+    countdown = timePerQuestion;
     document.getElementById("timer").textContent = `Temps restant : ${countdown}s`;
     timerInterval = setInterval(()=>{
-        countdown--;
-        document.getElementById("timer").textContent = `Temps restant : ${countdown}s`;
+        countdown--; document.getElementById("timer").textContent = `Temps restant : ${countdown}s`;
         if(countdown<=0) clearInterval(timerInterval);
     },1000);
 
@@ -99,7 +115,7 @@ function checkAnswer(userAnswer){
         currentQuestion++;
         if(currentQuestion<questions.length) loadQuestion();
         else showScore();
-    }, q.time*1000);
+    }, timePerQuestion*1000);
 }
 
 function showScore(){
@@ -111,9 +127,14 @@ function showScore(){
     if(speech) window.speechSynthesis.cancel();
 }
 
-function restartQuiz(){currentQuestion=0;score=0;document.querySelector(".restart").style.display="none";document.getElementById("score").textContent="";loadQuestion();}
-
-loadQuestion();
+function restartQuiz(){
+    currentQuestion=0; score=0;
+    document.querySelector(".restart").style.display="none";
+    document.getElementById("score").textContent="";
+    document.querySelector(".time-control").style.display="block";
+    document.getElementById("quizContent").style.display="none";
+}
 </script>
+
 </body>
 </html>
