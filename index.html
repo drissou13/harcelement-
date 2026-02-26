@@ -36,10 +36,10 @@ button:disabled{opacity:0.5;cursor:not-allowed;}
 
 <script>
 const questions = [
-    { text:"Le harcèlement peut être physique, verbal ou en ligne.", answer:true, explanation:"Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement.", time:15 },
-    { text:"Le harcèlement arrive seulement une fois.", answer:false, explanation:"Le harcèlement est une violence répétée. Un conflit isolé n'est pas du harcèlement.", time:10 },
-    { text:"On peut demander de l'aide à un adulte.", answer:true, explanation:"Parler à un adulte de confiance permet d'arrêter la situation et de protéger la victime.", time:20 },
-    { text:"Le cyberharcèlement n'a pas de conséquences graves.", answer:false, explanation:"« Le cyberharcèlement est puni par la loi. Les menaces, insultes, intimidation ou diffusion de contenus privés peuvent entraîner jusqu’à 3 ans de prison et 45 000 € d’amende pour les adultes. Pour les mineurs, des sanctions éducatives ou pénales peuvent être appliquées. Les victimes peuvent porter plainte et demander la suppression des contenus en ligne. ».", time:20 }
+    { text:"Le harcèlement peut être physique, verbal ou en ligne.", answer:true, explanation:"Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement.", "time:15"},
+    { text:"Le harcèlement arrive seulement une fois.", answer:false, explanation:"Le harcèlement est une violence répétée. Un conflit isolé n'est pas du harcèlement.", "time:15" },
+    { text:"On peut demander de l'aide à un adulte.", answer:true, explanation:"Parler à un adulte de confiance permet d'arrêter la situation et de protéger la victime.", 'time:20' },
+    { text:"Le cyberharcèlement n'a pas de conséquences graves.", answer:false, explanation:"« Le cyberharcèlement est puni par la loi. Les menaces, insultes, intimidation ou diffusion de contenus privés peuvent entraîner jusqu’à 3 ans de prison et 45 000 € d’amende pour les adultes. Pour les mineurs, des sanctions éducatives ou pénales peuvent être appliquées.Les victimes peuvent porter plainte et demander la suppression des contenus en ligne.».", time:20 }
 ];
 
 let currentQuestion=0, score=0, timerInterval, countdown, speech;
