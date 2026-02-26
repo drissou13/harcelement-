@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vrai / Faux - Harcèlement Interactif</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.quiz-container {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 450px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    animation: fadeIn 0.8s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { margin-bottom: 15px; }
+
+.question { font-size: 18px; margin-bottom: 20px; min-height: 50px; transition: 0.3s; }
+
+button {
+    padding: 10px 20px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+button:hover { transform: scale(1.05); }
+.true { background-color: #4CAF50; color: white; }
+.false { background-color: #f44336; color: white; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.result { margin-top: 15px; font-weight: bold; min-height: 25px; }
+
+.explanation {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #333;
+    min-height: 50px;
+    transition: 0.3s;
+}
+
+.explanation.pulse {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { color: #333; transform: scale(1); }
+    50% { color: #764ba2; transform: scale(1.05); }
+    100% { color: #333; transform: scale(1); }
+}
+
+.progress-bar { width: 100%; height: 10px; background: #ddd; border-radius: 10px; margin-top: 15px; overflow: hidden; }
+.progress { height: 100%; width: 100%; background: #764ba2; }
+
+.timer { margin-top: 10px; font-weight: bold; font-size: 16px; }
+
+.score { margin-top: 15px; font-weight: bold; }
+.restart { margin-top: 15px; background: #333; color: white; }
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h1>Vrai / Faux</h1>
+    <div class="question" id="question"></div>
+
+    <button class="true" onclick="checkAnswer(true)">Vrai</button>
+    <button class="false" onclick="checkAnswer(false)">Faux</button>
+
+    <div class="result" id="result"></div>
+    <div class="explanation" id="explanation"></div>
+
+    <div class="progress-bar" id="progressBar" style="display:none;">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="timer" id="timer"></div>
+    <div class="score" id="score"></div>
+    <button class="restart" onclick="restartQuiz()" style="display:none;">Recommencer</button>
+</div>
+
+<script>
+const questions = [
+{
+    text: "Le harcèlement peut être physique, verbal ou en ligne.",
+    answer: true,
+    explanation: "Le harcèlement peut prendre plusieurs formes : coups, insultes ou cyberharcèlement. Toutes ces formes sont graves."
+},
+{
+    text: "Le harcèlement arrive seulement une fois.",
+    answer: false,
+    explanation: "Le harcèlement est une violence répétée dans le temps. Un conflit isolé n'est pas du harcèlement."
+},
+{
+    text: "On peut demander de l'aide à un adulte.",
+    answer: true,
+    explanation: "Parler à un adulte de confiance permet d'arrêter la situation et de protéger la victime."
+},
+{
+    text: "Le cyberharcèlement n'a pas de conséquences graves.",
+    answer: false,
+    explanation: "Le cyberharcèlement peut provoquer stress, isolement et dépression."
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timerInterval;
+let countdown = 15;
+let speech;
+
+function loadQuestion() {
+    document.getElementById("question").textContent = questions[currentQuestion].text;
+    document.getElementById("result").textContent = "";
+    const explanation = document.getElementById("explanation");
+    explanation.textContent = "";
+    explanation.classList.remove("pulse");
+
+    document.getElementById("progressBar").style.display = "none";
+    document.getElementById("timer").textContent = "";
+    enableButtons(true);
+}
+
+function enableButtons(state) {
+    document.querySelector(".true").disabled = !state;
+    document.querySelector(".false").disabled = !state;
+}
+
+function speak(text) {
+    if(speech) window.speechSynthesis.cancel();
+    speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "fr-FR";
+    speech.rate = 1;
+    window.speechSynthesis.speak(speech);
+}
+
+function checkAnswer(userAnswer) {
+    enableButtons(false);
+    const correct = questions[currentQuestion].answer;
+    const explanationText = questions[currentQuestion].explanation;
+    const explanation = document.getElementById("explanation");
+
+    if (userAnswer === correct) {
+        document.getElementById("result").textContent = "Bonne réponse !";
+        document.getElementById("result").style.color = "green";
+        score++;
+    } else {
+        document.getElementById("result").textContent = "Mauvaise réponse.";
+        document.getElementById("result").style.color = "red";
+    }
+
+    explanation.textContent = explanationText;
+    explanation.classList.add("pulse");
+    speak(explanationText);
+
+    document.getElementById("progressBar").style.display = "block";
+    const progress = document.getElementById("progress");
+    progress.style.transition = "width 15s linear";
+    progress.style.width = "0%";
+
+    countdown = 15;
+    document.getElementById("timer").textContent = `Temps restant : ${countdown}s`;
+    timerInterval = setInterval(() => {
+        countdown--;
+        document.getElementById("timer").textContent = `Temps restant : ${countdown}s`;
+        if(countdown <= 0){
+            clearInterval(timerInterval);
+        }
+    }, 1000);
+
+    setTimeout(() => {
+        clearInterval(timerInterval);
+        currentQuestion++;
+        if(currentQuestion < questions.length){
+            loadQuestion();
+        } else {
+            showScore();
+        }
+    }, 15000);
+}
+
+function showScore() {
+    document.getElementById("question").textContent = "Quiz terminé !";
+    document.getElementById("score").textContent = `Score : ${score} / ${questions.length}`;
+    document.getElementById("progressBar").style.display = "none";
+    document.getElementById("timer").textContent = "";
+    document.querySelector(".restart").style.display = "inline-block";
+    if(speech) window.speechSynthesis.cancel();
+}
+
+function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    document.querySelector(".restart").style.display = "none";
+    document.getElementById("score").textContent = "";
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
